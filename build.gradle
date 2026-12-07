@@ -46,7 +46,8 @@ dependencies {
     jarJar(implementation("com.wdiscute:wdUtils:2.4-NEOFORGE-26.3"))
 
     //aquarium
-    //compileOnly "maven.modrinth:aquaculture:2.11.3"
+    compileOnly "maven.modrinth:aquaculture:2.11.3"
+    runtimeOnly "maven.modrinth:aquaculture:2.11.3"
 
     //iris
     //runtimeOnly "maven.modrinth:iris:1.11.7+26.3-neoforge"
