@@ -9,7 +9,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.nikdo53.neobackports.io.networking.PacketDistributorNeo;
 
 public interface SCLCommands
 {
@@ -34,7 +34,7 @@ public interface SCLCommands
 
     private static int startMinigameFromItem(ServerPlayer player, ItemStack item)
     {
-        PacketDistributor.sendToPlayer(player,
+        PacketDistributorNeo.sendToPlayer(player,
                 new SCLCBFishingStartedPayload(item, FishApi.getDifficultyForItem(item.getItem())));
         return 0;
     }

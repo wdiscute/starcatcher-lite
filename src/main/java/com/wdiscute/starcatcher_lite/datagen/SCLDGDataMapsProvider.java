@@ -9,8 +9,8 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
-import net.neoforged.neoforge.common.data.DataMapProvider;
+import net.nikdo53.neobackports.datagen.DataMapProvider;
+import net.nikdo53.neobackports.datagen.condition.neoforge.NeoModLoadedCondition;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -53,6 +53,6 @@ public class SCLDGDataMapsProvider extends DataMapProvider
         if (id.getNamespace().equals("minecraft"))
             builder.add(id, Textures.DEFAULT.withTank(Textures.NETHER), false);
         else
-            builder.add(id, Textures.DEFAULT.withTank(Textures.NETHER), false, new ModLoadedCondition(id.getNamespace()));
+            builder.add(id, Textures.DEFAULT.withTank(Textures.NETHER), false, new NeoModLoadedCondition(id.getNamespace()));
     }
 }

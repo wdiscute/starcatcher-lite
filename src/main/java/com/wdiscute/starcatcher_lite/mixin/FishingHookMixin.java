@@ -18,7 +18,7 @@ import java.util.List;
 public abstract class FishingHookMixin
 {
     @Inject(method = "retrieve",
-            at = @At(value = "NEW", target = "net/neoforged/neoforge/event/entity/player/ItemFishedEvent"),
+            at = @At(value = "NEW", target = "net/minecraftforge/event/entity/player/ItemFishedEvent"),
             cancellable = true)
     private void starcatcherLite$retrieve(ItemStack stack, CallbackInfoReturnable<Integer> cir,
                                           @Local LocalRef<List<ItemStack>> listRef)

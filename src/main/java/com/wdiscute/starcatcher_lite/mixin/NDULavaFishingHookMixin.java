@@ -19,12 +19,13 @@ import java.util.List;
 @Mixin(targets = "com.scouter.netherdepthsupgrade.entity.entities.LavaFishingBobberEntity", remap = false)
 public class NDULavaFishingHookMixin
 {
-    @Inject(method = "retrieve",
+    //dev name, production srg name
+    @Inject(method = {"retrieve", "m_37156_"},
             at = @At(value = "NEW",
-                    target = "net/neoforged/neoforge/event/entity/player/ItemFishedEvent",
+                    target = "net/minecraftforge/event/entity/player/ItemFishedEvent",
                     ordinal = 0),
             cancellable = true)
-    private void starcatcherLite$retrieve(ItemStack stack, CallbackInfoReturnable<Integer> cir, @Local(name = "generatedDrops") LocalRef<List<ItemStack>> listRef)
+    private void starcatcherLite$retrieve(ItemStack stack, CallbackInfoReturnable<Integer> cir, @Local(name = "list") LocalRef<List<ItemStack>> listRef)
     {
         FishingMinigameMixinHelper.handleRetrieve((FishingHook) (Object) this, listRef, cir);
     }

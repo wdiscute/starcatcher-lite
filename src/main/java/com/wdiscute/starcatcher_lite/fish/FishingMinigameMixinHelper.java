@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.nikdo53.neobackports.io.networking.PacketDistributorNeo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
@@ -42,10 +42,10 @@ public class FishingMinigameMixinHelper
                 if (stacks.isEmpty())
                     return;
 
-                ItemStack fishStack = stacks.getFirst();
+                ItemStack fishStack = stacks.get(0);
 
                 //start minigame
-                PacketDistributor.sendToPlayer(sp,
+                PacketDistributorNeo.sendToPlayer(sp,
                         new SCLCBFishingStartedPayload(fishStack, FishApi.getDifficultyForItem(fishStack.getItem())));
 
                 //set data on player

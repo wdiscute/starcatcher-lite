@@ -4,7 +4,7 @@ import com.wdiscute.starcatcher_lite.registry.SCLDataAttachments;
 import com.wdiscute.starcatcher_lite.registry.SCLDataMaps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.common.Tags;
+import net.minecraftforge.common.Tags;
 
 public class FishApi
 {

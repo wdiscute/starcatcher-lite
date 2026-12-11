@@ -4,15 +4,15 @@ import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour.AbstractSweetSpotBehaviour;
 import com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour.NormalSweetSpotBehaviour;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.nikdo53.neobackports.registry.DeferredRegisterTyped;
 
 import java.util.function.Supplier;
 
 public interface SCLSweetSpotsBehaviour
 {
-    DeferredRegister<Supplier<? extends AbstractSweetSpotBehaviour>> REGISTRY =
-            DeferredRegister.create(StarcatcherLite.SWEETSPOT_BEHAVIOUR_REGISTRY, StarcatcherLite.MOD_ID);
+    DeferredRegisterTyped<Supplier<? extends AbstractSweetSpotBehaviour>> REGISTRY =
+            DeferredRegisterTyped.create(StarcatcherLite.SWEETSPOT_BEHAVIOUR, StarcatcherLite.MOD_ID);
 
     ResourceLocation NORMAL = registerSweetspot("normal", () -> NormalSweetSpotBehaviour::new);
 

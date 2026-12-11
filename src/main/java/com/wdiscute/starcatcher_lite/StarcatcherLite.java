@@ -7,14 +7,12 @@ import com.wdiscute.utils.Utils;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.registries.RegistryBuilder;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.IForgeRegistry;
 
 import java.util.function.Supplier;
 
@@ -28,32 +26,23 @@ public class StarcatcherLite
             ResourceKey.createRegistryKey(StarcatcherLite.rl("sweetspot_behaviour"));
 
     //registry
-    public static final Registry<Supplier<? extends AbstractSweetSpotBehaviour>> SWEETSPOT_BEHAVIOUR_REGISTRY = new RegistryBuilder<>(SWEETSPOT_BEHAVIOUR)
-            .sync(true)
-            .defaultKey(StarcatcherLite.rl("normal"))
-            .create();
+    public static IForgeRegistry<Supplier<? extends AbstractSweetSpotBehaviour>> SWEETSPOT_BEHAVIOUR_REGISTRY;
 
     public static ResourceLocation rl(String s)
     {
         return Utils.rl(StarcatcherLite.MOD_ID, s);
     }
 
-    public StarcatcherLite(IEventBus modEventBus, ModContainer modContainer)
+    public StarcatcherLite()
     {
+        IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ModLoadingContext modContainer = ModLoadingContext.get();
+
         SCLDataAttachments.register(modEventBus);
         SCLSweetSpotsBehaviour.register(modEventBus);
         SCLAttributes.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SCLConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, SCLConfig.SPEC_SERVER);
-    }
-
-    @Mod(value = StarcatcherLite.MOD_ID, dist = Dist.CLIENT)
-    public static class Client
-    {
-        public Client(ModContainer modContainer)
-        {
-            modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        }
     }
 }

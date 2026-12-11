@@ -1,6 +1,6 @@
 modLoader="javafml" #mandatory
 
-loaderVersion="[2,]" #mandatory
+loaderVersion="${loader_version_range}" #mandatory
 
 license="MIT"
 
@@ -21,19 +21,16 @@ Nikdo53 - Fishing minigame art
 Redeix - Ice tank texture
 '''
 
-[[mixins]]
-config="starcatcher_lite.mixins.json"
-
 [[dependencies.starcatcher_lite]] #optional
-modId="neoforge" #mandatory
-type="required" #mandatory
-versionRange="${neo_version_range}" #mandatory
-ordering="AFTER"
+modId="forge" #mandatory
+mandatory=true #mandatory
+versionRange="${forge_version_range}" #mandatory
+ordering="NONE"
 side="BOTH"
 
 [[dependencies.starcatcher_lite]]
 modId="minecraft"
-type="required"
+mandatory=true
 versionRange="${minecraft_version_range}"
-ordering="AFTER"
+ordering="NONE"
 side="BOTH"

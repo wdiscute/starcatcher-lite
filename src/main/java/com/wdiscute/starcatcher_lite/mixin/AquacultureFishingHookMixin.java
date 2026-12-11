@@ -19,9 +19,10 @@ import java.util.List;
 @Mixin(targets = "com.teammetallurgy.aquaculture.entity.AquaFishingBobberEntity", remap = false)
 public class AquacultureFishingHookMixin
 {
-    @Inject(method = "retrieve",
+    //dev name, production srg name
+    @Inject(method = {"retrieve", "m_37156_"},
             at = @At(value = "NEW",
-                    target = "net/neoforged/neoforge/event/entity/player/ItemFishedEvent",
+                    target = "net/minecraftforge/event/entity/player/ItemFishedEvent",
                     ordinal = 0),
             cancellable = true)
     private void starcatcherLite$retrieve(ItemStack stack, CallbackInfoReturnable<Integer> cir, @Local(name = "lootEntries") LocalRef<List<ItemStack>> listRef)
@@ -29,7 +30,8 @@ public class AquacultureFishingHookMixin
         FishingMinigameMixinHelper.handleRetrieve((FishingHook) (Object) this, listRef, cir);
     }
 
-    @Inject(method = "catchingFish", at = @At("HEAD"), cancellable = true)
+    //dev name, production srg name
+    @Inject(method = {"catchingFish", "m_37145_"}, at = @At("HEAD"), cancellable = true)
     private void starcatcherLite$freezeNibble(BlockPos pos, CallbackInfo ci)
     {
         if (FishingMinigameMixinHelper.shouldFreezeBite((FishingHook) (Object) this))

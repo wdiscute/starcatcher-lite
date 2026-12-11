@@ -6,7 +6,7 @@ import com.wdiscute.starcatcher_lite.fish.Textures;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.registries.datamaps.DataMapType;
+import net.nikdo53.neobackports.datamaps.DataMapType;
 
 public interface SCLDataMaps
 {
