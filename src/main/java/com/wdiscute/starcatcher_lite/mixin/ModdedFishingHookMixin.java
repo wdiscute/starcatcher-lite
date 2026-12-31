@@ -16,7 +16,7 @@ import java.util.List;
 
 @Pseudo
 @Mixin(targets = {
-        "com.teammetallurgy.aquaculture.entity.AquaFishingBobberEntity",
+        "com.teammetallurgy.aquaculture.entity.AquaFishingHookEntity",
         "com.scouter.netherdepthsupgrade.entity.entities.LavaFishingBobberEntity"
 }, remap = false)
 public abstract class ModdedFishingHookMixin

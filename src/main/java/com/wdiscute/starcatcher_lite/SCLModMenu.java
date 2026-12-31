@@ -72,7 +72,7 @@ public class SCLModMenu implements ModMenuApi
         public void onClose()
         {
             SCLConfig.saveClient();
-            minecraft.setScreen(parent);
+            minecraft.setScreenAndShow(parent);
         }
     }
 }
