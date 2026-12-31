@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.147'
+    id 'net.neoforged.moddev' version '2.0.151'
     id 'idea'
 }
 
@@ -43,11 +43,11 @@ repositories {
 
 dependencies {
     //wdUtils
-    jarJar(implementation("com.wdiscute:wdUtils:2.4-NEOFORGE-26.3"))
+    jarJar(implementation("com.wdiscute:wdUtils:4.3-NEOFORGE-26.4.1"))
 
-    //aquarium
-    compileOnly "maven.modrinth:aquaculture:2.11.3"
-    runtimeOnly "maven.modrinth:aquaculture:2.11.3"
+    //aquaculture
+    compileOnly "maven.modrinth:aquaculture:2.12.0"
+    runtimeOnly "maven.modrinth:aquaculture:2.12.0"
 
     //iris
     //runtimeOnly "maven.modrinth:iris:1.11.7+26.3-neoforge"

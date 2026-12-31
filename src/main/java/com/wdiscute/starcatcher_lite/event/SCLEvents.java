@@ -29,7 +29,7 @@ public class SCLEvents
     @SubscribeEvent
     public static void addCommand(RegisterCommandsEvent event)
     {
-        SCLCommands.register(event.getDispatcher(), event.getBuildContext());
+        SCLCommands.register(event.getDispatcher());
     }
 
     @SubscribeEvent

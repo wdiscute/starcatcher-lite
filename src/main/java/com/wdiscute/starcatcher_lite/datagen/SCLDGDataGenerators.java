@@ -1,8 +1,6 @@
 package com.wdiscute.starcatcher_lite.datagen;
 
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
@@ -13,11 +11,7 @@ public class SCLDGDataGenerators
     @SubscribeEvent
     public static void gatherData(GatherDataEvent.Client event)
     {
-        DataGenerator gen = event.getGenerator();
-
-        PackOutput output = gen.getPackOutput();
-
         //data maps
-        gen.addProvider(true, new SCLDGDataMapsProvider(output, event.getWorldLookupProvider()));
+        event.addProvider(SCLDGDataMapsProvider::new);
     }
 }
