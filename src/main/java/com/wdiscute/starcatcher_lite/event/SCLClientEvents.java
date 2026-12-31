@@ -1,26 +1,21 @@
 package com.wdiscute.starcatcher_lite.event;
 
-import com.wdiscute.starcatcher_lite.StarcatcherLite;
-import com.wdiscute.starcatcher_lite.minigame.KonamiDetector;
-import com.wdiscute.starcatcher_lite.registry.*;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.*;
+import com.wdiscute.starcatcher_lite.SCLConfig;
+import com.wdiscute.starcatcher_lite.data.network.SCLCBFishingStartedPayload;
+import com.wdiscute.starcatcher_lite.minigame.FishingMinigameScreen;
+import com.wdiscute.starcatcher_lite.registry.SCLKeymappings;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
-@EventBusSubscriber(modid = StarcatcherLite.MOD_ID, value = Dist.CLIENT)
-public class SCLClientEvents
+public class SCLClientEvents implements ClientModInitializer
 {
-    @SubscribeEvent
-    public static void keyPressed(InputEvent.Key event)
+    @Override
+    public void onInitializeClient()
     {
-        if (event.getAction() == 1)
-            KonamiDetector.keyPressed(event.getKey());
-    }
-
-    @SubscribeEvent
-    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event)
-    {
-        event.register(SCLKeymappings.MINIGAME_HIT);
+        SCLConfig.loadClient();
+        KeyBindingHelper.registerKeyBinding(SCLKeymappings.MINIGAME_HIT);
+        ClientPlayNetworking.registerGlobalReceiver(SCLCBFishingStartedPayload.TYPE,
+                (payload, context) -> FishingMinigameScreen.start(payload.fish(), payload.dif(), payload.textures(), payload.settings()));
     }
 }

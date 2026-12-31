@@ -1,6 +1,5 @@
 package com.wdiscute.starcatcher_lite.minigame;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -9,8 +8,9 @@ import com.wdiscute.starcatcher_lite.fish.Difficulty;
 import com.wdiscute.starcatcher_lite.fish.Textures;
 import com.wdiscute.starcatcher_lite.registry.*;
 import com.wdiscute.starcatcher_lite.data.network.SCLSBFishingCompletedPayload;
-import com.wdiscute.utils.ScreenUtils;
-import com.wdiscute.utils.Utils;
+import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -21,11 +21,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Quaternionf;
 import org.joml.Vector2d;
 
@@ -42,6 +40,8 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public boolean renderBlur = true;
 
+    Random random = new Random();
+    public SCLConfig.Server settings;
     public Difficulty difficulty;
 
     public final ItemStack item;
@@ -84,23 +84,20 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     protected final List<ActiveSweetSpot> activeSweetSpots = new ArrayList<>();
     protected final List<ActiveSweetSpot> spotsToAdd = new ArrayList<>(); // delays the adding process to avoid concurrency exceptions
 
-    public static void start(ItemStack itemStack, Difficulty difficulty)
+    public static void start(ItemStack itemStack, Difficulty difficulty, Textures textures, SCLConfig.Server settings)
     {
-        Minecraft.getInstance().setScreen(new FishingMinigameScreen(itemStack, difficulty));
+        Minecraft.getInstance().setScreen(new FishingMinigameScreen(itemStack, difficulty, textures, settings));
     }
 
-    public FishingMinigameScreen(ItemStack itemStack, Difficulty difficulty)
+    public FishingMinigameScreen(ItemStack itemStack, Difficulty difficulty, Textures textures, SCLConfig.Server settings)
     {
         super(Component.empty());
 
-        if (ModList.get().isLoaded("scauto")) throw new RuntimeException();
+        if (FabricLoader.getInstance().isModLoaded("scauto")) throw new RuntimeException();
 
-        handToSwing = Minecraft.getInstance().player.getMainHandItem().is(Tags.Items.RODS) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        handToSwing = Minecraft.getInstance().player.getMainHandItem().getItem() instanceof FishingRodItem ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
 
-        Textures textures = itemStack.getItem().builtInRegistryHolder().getData(SCLDataMaps.MINIGAME_TEXTURES);
-
-        if(textures == null)
-            textures = Textures.DEFAULT;
+        this.settings = settings;
 
         tank = textures.tank();
         rod = textures.rod();
@@ -109,7 +106,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         treasure = textures.treasure();
         wheels = textures.wheels();
 
-        hitDelay = SCLConfig.HIT_DELAY.get().floatValue();
+        hitDelay = (float) SCLConfig.client.hit_delay;
 
         this.difficulty = difficulty;
 
@@ -119,11 +116,11 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         Player player = Minecraft.getInstance().player;
 
         //difficulty
-        this.handleSpeed = (float) (difficulty.speed() * player.getAttributeValue(SCLAttributes.HANDLE_ROTATION_SPEED_MULTIPLIER) * SCLConfig.HANDLE_SPEED_MULTIPLIER.get());
-        this.handleBaseSpeed = (float) (difficulty.speed() * player.getAttributeValue(SCLAttributes.HANDLE_ROTATION_SPEED_MULTIPLIER) * SCLConfig.HANDLE_SPEED_MULTIPLIER.get());
-        this.penalty = (int) (difficulty.penalty() * player.getAttributeValue(SCLAttributes.PENALTY_MULTIPLIER) * SCLConfig.PENALTY_MULTIPLIER.get());
-        this.decay = (float) (difficulty.decay() * player.getAttributeValue(SCLAttributes.BASE_DECAY_MULTIPLIER) * SCLConfig.DECAY_RATE_MULTIPLIER.get());
-        this.hp = (int) (difficulty.hp() * player.getAttributeValue(SCLAttributes.REQUIRED_SCORE_MULTIPLIER) * SCLConfig.HP_RATE_MULTIPLIER.get());
+        this.handleSpeed = (float) (difficulty.speed() * player.getAttributeValue(SCLAttributes.HANDLE_ROTATION_SPEED_MULTIPLIER) * settings.handle_speed_multiplier());
+        this.handleBaseSpeed = (float) (difficulty.speed() * player.getAttributeValue(SCLAttributes.HANDLE_ROTATION_SPEED_MULTIPLIER) * settings.handle_speed_multiplier());
+        this.penalty = (int) (difficulty.penalty() * player.getAttributeValue(SCLAttributes.PENALTY_MULTIPLIER) * settings.penalty_multiplier());
+        this.decay = (float) (difficulty.decay() * player.getAttributeValue(SCLAttributes.BASE_DECAY_MULTIPLIER) * settings.decay_multiplier());
+        this.hp = (int) (difficulty.hp() * player.getAttributeValue(SCLAttributes.REQUIRED_SCORE_MULTIPLIER) * settings.hp_multiplier());
 
         tick();
 
@@ -147,7 +144,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
     public int getRandomFreePosition(int sizeOfTheSweetspotToPlace)
     {
-        int posBeingChecked = Utils.r.nextInt(360);
+        int posBeingChecked = random.nextInt(360);
 
         //find the closest available pos
         for (int i = 0; i < 180; i++)
@@ -166,7 +163,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                 }
             }
         }
-        return Utils.r.nextInt(360);
+        return random.nextInt(360);
     }
 
     @Override
@@ -183,9 +180,9 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         poseStack.pushPose();
         poseStack.translate(width >> 1, height >> 1, 0);
 
-        poseStack.translate(SCLConfig.MINIGAME_X_OFFSET.get(), SCLConfig.MINIGAME_Y_OFFSET.get(), 0);
+        poseStack.translate(SCLConfig.client.minigame_x_offset, SCLConfig.client.minigame_y_offset, 0);
 
-        poseStack.scale(((float) SCLConfig.MINIGAME_RENDER_SCALE.getAsDouble()), ((float) SCLConfig.MINIGAME_RENDER_SCALE.getAsDouble()), 1);
+        poseStack.scale(((float) SCLConfig.client.minigame_scale), ((float) SCLConfig.client.minigame_scale), 1);
 
         poseStack.translate(-width >> 1, -height >> 1, 0);
 
@@ -199,7 +196,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         wheels.render(g, centerX - 32, centerY - 32, 0, 0, 64, 64);
 
         //render spacebar
-        boolean bigBar = font.width(SCLKeymappings.MINIGAME_HIT.getKey().getDisplayName().getString()) > 18;
+        boolean bigBar = font.width(SCLKeymappings.MINIGAME_HIT.getTranslatedKeyMessage().getString()) > 18;
 
         int yOffset = (isHoldingKey ? 16 : 0) + (bigBar ? 0 : 32);
         buttons.render(g, centerX - 24, centerY + 40,
@@ -207,7 +204,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
                 48, 16);
 
         //render spacebar keybind name
-        ScreenUtils.centeredText(g, font, SCLKeymappings.MINIGAME_HIT.getKey().getDisplayName(),
+        ScreenUtils.centeredText(g, font, SCLKeymappings.MINIGAME_HIT.getTranslatedKeyMessage(),
                 centerX, centerY + 42 + (isHoldingKey ? 2 : 0),
                 0xff546170, false);
 
@@ -254,7 +251,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
 
         poseStack.popPose();
 
-        if (SCLConfig.DEBUG_MINIGAME.get())
+        if (SCLConfig.client.debug)
         {
             int yOffsetASS = 10;
             ScreenUtils.text(g, font,
@@ -378,7 +375,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int keyModifiers)
     {
-        if (keyCode == SCLKeymappings.MINIGAME_HIT.getKey().getValue())
+        if (SCLKeymappings.MINIGAME_HIT.matches(keyCode, scanCode))
         {
             isHoldingKey = false;
             holdingTicks = 0;
@@ -407,8 +404,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     public boolean keyPressed(int keyCode, int scanCode, int keyModifiers)
     {
         //closes when pressing E unless keybind is set to E
-        InputConstants.Key mouseKey = InputConstants.getKey(keyCode, scanCode);
-        if (this.minecraft.options.keyInventory.isActiveAndMatches(mouseKey) && !SCLKeymappings.MINIGAME_HIT.getKey().equals(mouseKey))
+        if (this.minecraft.options.keyInventory.matches(keyCode, scanCode) && !SCLKeymappings.MINIGAME_HIT.matches(keyCode, scanCode))
         {
             //play failed sound
             this.onClose();
@@ -416,7 +412,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         }
 
         //hit input
-        if (SCLKeymappings.MINIGAME_HIT.isActiveAndMatches(mouseKey))
+        if (SCLKeymappings.MINIGAME_HIT.matches(keyCode, scanCode))
         {
             if (!isHoldingKey) inputPressed();
 
@@ -460,7 +456,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             perfectCatch = false;
             consecutiveHits = 0;
 
-            if (SCLConfig.ENABLE_MISS_SOUND.get())
+            if (SCLConfig.client.enable_miss_sound)
                 level.playLocalSound(pos.x, pos.y, pos.z, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 1, 1, false);
 
             activeSweetSpots.forEach(ass -> ass.behaviour.onMiss(this, ass));
@@ -560,8 +556,8 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
             if (progressSmooth > hp)
             {
                 //if completed treasure minigame, or is a perfect catch with the mossy hook
-                PacketDistributor.sendToServer(new SCLSBFishingCompletedPayload(true));
-                this.onClose();
+                ClientPlayNetworking.send(new SCLSBFishingCompletedPayload(true));
+                super.onClose();
             }
         }
 
@@ -571,8 +567,8 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     @Override
     public void onClose()
     {
-        PacketDistributor.sendToServer(new SCLSBFishingCompletedPayload(false));
-        this.minecraft.popGuiLayer();
+        ClientPlayNetworking.send(new SCLSBFishingCompletedPayload(false));
+        super.onClose();
     }
 
     public void addParticles(float posInDegrees, int count, int color)
@@ -584,7 +580,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         {
             hitParticles.add(
                     new HitFakeParticle(xPos, yPos,
-                            new Vector2d(Utils.r.nextFloat() * 2 - 1, Utils.r.nextFloat() * 2 - 1),
+                            new Vector2d(random.nextFloat() * 2 - 1, random.nextFloat() * 2 - 1),
                             color
                     ));
         }

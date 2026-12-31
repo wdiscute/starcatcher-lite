@@ -1,81 +1,97 @@
 package com.wdiscute.starcatcher_lite;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 public class SCLConfig
 {
-    private static final ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
+    static Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    static Path folder = FabricLoader.getInstance().getConfigDir();
+    public static Client client = new Client();
+    public static Server server = new Server(1, 1, 1, 1, 1, 1);
 
-    //minigame & overlays positioning
-    public static final ModConfigSpec.DoubleValue MINIGAME_X_OFFSET = BUILDER_CLIENT
-            .push("ui_settings")
-            .translation("starcatcher_lite.configuration.minigame_x_offset")
-            .defineInRange("minigame_x_offset", 0d, -10000, 10000);
+    public static class Client
+    {
+        public double minigame_x_offset;
+        public double minigame_y_offset;
+        public double minigame_scale = 1.5;
+        public double hit_delay;
+        public boolean debug;
+        public boolean enable_hit_sounds = true;
+        public boolean enable_miss_sound = true;
+    }
 
-    public static final ModConfigSpec.DoubleValue MINIGAME_Y_OFFSET = BUILDER_CLIENT
-            .translation("starcatcher_lite.configuration.minigame_y_offset")
-            .defineInRange("minigame_y_offset", 0d, -10000, 10000);
+    public record Server(double vanishing_rate_multiplier, double moving_speed_multiplier, double penalty_multiplier,
+                         double decay_multiplier, double hp_multiplier, double handle_speed_multiplier)
+    {
+    }
 
-    public static final ModConfigSpec.DoubleValue MINIGAME_RENDER_SCALE = BUILDER_CLIENT
-            .translation("starcatcher_lite.configuration.minigame_scale")
-            .defineInRange("minigame_scale", 1.5, 0.1, 6);
+    public static void loadClient()
+    {
+        client = load("client", client, Client.class);
+        client.minigame_x_offset = Math.clamp(client.minigame_x_offset, -10000, 10000);
+        client.minigame_y_offset = Math.clamp(client.minigame_y_offset, -10000, 10000);
+        client.minigame_scale = Math.clamp(client.minigame_scale, 0.1, 6);
+        client.hit_delay = Math.clamp(client.hit_delay, -20, 20);
+    }
 
-    public static final ModConfigSpec.DoubleValue HIT_DELAY = BUILDER_CLIENT
-            .pop()
-            .translation("starcatcher_lite.configuration.hit_delay")
-            .defineInRange("hit_delay", 0.0d, -20, 20);
+    public static void loadServer()
+    {
+        server = load("server", server, Server.class);
+    }
 
-    public static final ModConfigSpec.BooleanValue DEBUG_MINIGAME = BUILDER_CLIENT
-            .comment("Shows a bunch of extra text info during the minigame for debugging")
-            .translation("starcatcher_lite.configuration.debug")
-            .define("debug", false);
+    static <T> T load(String side, T defaults, Class<T> type)
+    {
+        Path path = folder.resolve("starcatcher_lite-" + side + ".json");
+        if (Files.notExists(path))
+        {
+            save(side, defaults);
+            return defaults;
+        }
 
-    public static final ModConfigSpec.BooleanValue ENABLE_HIT_SOUNDS = BUILDER_CLIENT
-            .comment("Should sweet-spots play the hit sounds")
-            .translation("starcatcher_lite.configuration.enable_hit_sounds")
-            .define("enable_hit_sounds", true);
+        try
+        {
+            JsonObject values = gson.toJsonTree(defaults).getAsJsonObject();
+            JsonObject file = gson.fromJson(Files.readString(path), JsonObject.class);
+            for (String key : values.keySet())
+            {
+                if (!file.has(key)) continue;
+                if (type == Server.class)
+                    values.addProperty(key, Math.clamp(file.get(key).getAsDouble(), 0, 100));
+                else
+                    values.add(key, file.get(key));
+            }
+            return gson.fromJson(values, type);
+        }
+        catch (IOException | RuntimeException e)
+        {
+            LogUtils.getLogger().error("Failed to load {}", path, e);
+            return defaults;
+        }
+    }
 
-    public static final ModConfigSpec.BooleanValue ENABLE_MISS_SOUND = BUILDER_CLIENT
-            .comment("Should play the hit sound")
-            .translation("starcatcher_lite.configuration.enable_miss_sound")
-            .define("enable_miss_sound", true);
+    public static void saveClient()
+    {
+        save("client", client);
+    }
 
-
-    static final ModConfigSpec SPEC = BUILDER_CLIENT.build();
-
-
-    private static final ModConfigSpec.Builder BUILDER_SERVER = new ModConfigSpec.Builder();
-
-    public static final ModConfigSpec.DoubleValue VANISHING_RATE_MULTIPLIER = BUILDER_SERVER
-            .comment("Adjusts the vanishing rate, useful if you want to adjust the fishes' difficulty globally.")
-            .translation("starcatcher_lite.configuration.vanishing_rate_multiplier")
-            .defineInRange("vanishing_rate_multiplier", 1d, 0d, 100d);
-
-    public static final ModConfigSpec.DoubleValue MOVING_SPEED_MULTIPLIER = BUILDER_SERVER
-            .comment("Adjusts the moving sweet-spots speed, useful if you want to adjust the fishes' difficulty globally.")
-            .translation("starcatcher_lite.configuration.moving_speed_multiplier")
-            .defineInRange("moving_speed_multiplier", 1d, 0d, 100d);
-
-    public static final ModConfigSpec.DoubleValue PENALTY_MULTIPLIER = BUILDER_SERVER
-            .comment("Adjusts the penalty for missing rate, useful if you want to adjust the fishes' difficulty globally.")
-            .translation("starcatcher_lite.configuration.penalty_multiplier")
-            .defineInRange("penalty_multiplier", 1d, 0d, 100d);
-
-    public static final ModConfigSpec.DoubleValue DECAY_RATE_MULTIPLIER = BUILDER_SERVER
-            .comment("Adjusts the fish decay rate, useful if you want to adjust the fishes' difficulty globally.")
-            .translation("starcatcher_lite.configuration.decay_multiplier")
-            .defineInRange("decay_multiplier", 1d, 0d, 100d);
-
-    public static final ModConfigSpec.DoubleValue HP_RATE_MULTIPLIER = BUILDER_SERVER
-            .comment("Adjusts the fish's HP, useful if you want to adjust the fishes' difficulty globally.")
-            .translation("starcatcher_lite.configuration.hp_multiplier")
-            .defineInRange("hp_multiplier", 1d, 0d, 100d);
-
-    public static final ModConfigSpec.DoubleValue HANDLE_SPEED_MULTIPLIER = BUILDER_SERVER
-            .comment("Adjusts the handle speed, useful if you want to adjust the fishes' difficulty globally.")
-            .translation("starcatcher_lite.configuration.handle_speed_multiplier")
-            .defineInRange("handle_speed_multiplier", 1d, 0d, 100d);
-
-    static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
-
+    static void save(String side, Object config)
+    {
+        Path path = folder.resolve("starcatcher_lite-" + side + ".json");
+        try
+        {
+            Files.writeString(path, gson.toJson(config));
+        }
+        catch (IOException e)
+        {
+            LogUtils.getLogger().error("Failed to save {}", path, e);
+        }
+    }
 }

@@ -4,11 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.registry.SCLSweetSpotsBehaviour;
-import com.wdiscute.utils.ExtraComposites;
-import com.wdiscute.utils.ScreenUtils;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.Arrays;
@@ -54,15 +50,6 @@ public record Difficulty(
                     Codec.FLOAT.fieldOf("decay").forGetter(Difficulty::decay),
                     SweetSpot.LIST_CODEC.fieldOf("sweetspots").forGetter(Difficulty::sweetSpots)
             ).apply(instance, Difficulty::new));
-
-    public static final StreamCodec<FriendlyByteBuf, Difficulty> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT, Difficulty::hp,
-            ByteBufCodecs.INT, Difficulty::speed,
-            ByteBufCodecs.INT, Difficulty::penalty,
-            ByteBufCodecs.FLOAT, Difficulty::decay,
-            SweetSpot.LIST_STREAM_CODEC, Difficulty::sweetSpots,
-            Difficulty::new
-    );
 
     public record SweetSpot(
             ResourceLocation sweetSpotType,
@@ -130,19 +117,5 @@ public record Difficulty(
                 ).apply(instance, SweetSpot::new));
 
         public static final Codec<List<SweetSpot>> LIST_CODEC = CODEC.listOf();
-
-        public static final StreamCodec<FriendlyByteBuf, SweetSpot> STREAM_CODEC = ExtraComposites.composite(
-                ResourceLocation.STREAM_CODEC, SweetSpot::sweetSpotType,
-                ScreenUtils.Image.STREAM_CODEC, SweetSpot::texturePath,
-                ByteBufCodecs.INT, SweetSpot::size,
-                ByteBufCodecs.INT, SweetSpot::reward,
-                ByteBufCodecs.BOOL, SweetSpot::isFlip,
-                ByteBufCodecs.FLOAT, SweetSpot::vanishingRate,
-                ByteBufCodecs.FLOAT, SweetSpot::movingRate,
-                ByteBufCodecs.INT, SweetSpot::particleColor,
-                SweetSpot::new
-        );
-
-        public static final StreamCodec<FriendlyByteBuf, List<SweetSpot>> LIST_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs.list());
     }
 }

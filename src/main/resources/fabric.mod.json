@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "starcatcher_lite",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "Starcatcher, now with 99% less content, but keeping the minigame!",
+  "authors": ["wdiscute", "Nikdo53", "Redeix"],
+  "contact": {
+    "issues": "https://discord.gg/WsuFsGSegD",
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/starcatcher_lite"
+  },
+  "license": "${license}",
+  "icon": "icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.wdiscute.starcatcher_lite.StarcatcherLite"],
+    "client": ["com.wdiscute.starcatcher_lite.event.SCLClientEvents"],
+    "modmenu": ["com.wdiscute.starcatcher_lite.SCLModMenu"],
+    "fabric-datagen": ["com.wdiscute.starcatcher_lite.datagen.SCLDGDataGenerators"]
+  },
+  "mixins": ["starcatcher_lite.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft}",
+    "java": ">=21"
+  }
+}

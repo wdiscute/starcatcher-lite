@@ -1,13 +1,10 @@
 package com.wdiscute.starcatcher_lite.data.network;
 
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
-import com.wdiscute.starcatcher_lite.fish.FishApi;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SCLSBFishingCompletedPayload(boolean completed) implements CustomPacketPayload
 {
@@ -23,11 +20,5 @@ public record SCLSBFishingCompletedPayload(boolean completed) implements CustomP
     public Type<? extends CustomPacketPayload> type()
     {
         return TYPE;
-    }
-
-    public void handle(IPayloadContext context)
-    {
-        context.enqueueWork( () ->
-                FishApi.playerCompletedMinigame(((ServerPlayer) context.player()), completed));
     }
 }

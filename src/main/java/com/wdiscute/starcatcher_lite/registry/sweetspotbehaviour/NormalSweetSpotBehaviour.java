@@ -16,7 +16,7 @@ public class NormalSweetSpotBehaviour extends AbstractSweetSpotBehaviour
         instance.progress += ass.reward;
         if (ass.isFlip) instance.currentRotation *= -1;
         ass.pos = instance.getRandomFreePosition(ass.thickness);
-        if (SCLConfig.ENABLE_HIT_SOUNDS.get())
+        if (SCLConfig.client.enable_hit_sounds)
             Minecraft.getInstance().player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.3f, 1f);
         ass.alpha = 1;
     }

@@ -1,12 +1,11 @@
 package com.wdiscute.starcatcher_lite.minigame;
 
 import com.mojang.logging.LogUtils;
-import com.wdiscute.starcatcher_lite.SCLConfig;
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.registry.SCLAttributes;
 import com.wdiscute.starcatcher_lite.fish.Difficulty;
 import com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour.AbstractSweetSpotBehaviour;
-import com.wdiscute.utils.ScreenUtils;
+import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
 import net.minecraft.client.Minecraft;
 
 import java.util.*;
@@ -47,7 +46,7 @@ public class ActiveSweetSpot
     public ActiveSweetSpot(FishingMinigameScreen instance, Difficulty.SweetSpot ss)
     {
         //get sweet spot type from rl
-        Optional<Supplier<? extends AbstractSweetSpotBehaviour>> behaviour = Minecraft.getInstance().level.registryAccess().registryOrThrow(StarcatcherLite.SWEETSPOT_BEHAVIOUR).getOptional(ss.sweetSpotType());
+        Optional<Supplier<? extends AbstractSweetSpotBehaviour>> behaviour = StarcatcherLite.SWEETSPOT_BEHAVIOUR_REGISTRY.getOptional(ss.sweetSpotType());
 
         //if sweet spot type is registered then continue, otherwise set as removed
         if (behaviour.isPresent())
@@ -68,8 +67,8 @@ public class ActiveSweetSpot
         this.particleColor = ss.particleColor();
 
         this.isFlip = ss.isFlip();
-        this.vanishingRate = (float) (ss.vanishingRate() * Minecraft.getInstance().player.getAttributeValue(SCLAttributes.VANISHING_RATE_MULTIPLIER) * SCLConfig.VANISHING_RATE_MULTIPLIER.get());
-        this.movingRate = (float) (ss.movingRate() * SCLConfig.MOVING_SPEED_MULTIPLIER.get());
+        this.vanishingRate = (float) (ss.vanishingRate() * Minecraft.getInstance().player.getAttributeValue(SCLAttributes.VANISHING_RATE_MULTIPLIER) * instance.settings.vanishing_rate_multiplier());
+        this.movingRate = (float) (ss.movingRate() * instance.settings.moving_speed_multiplier());
 
         currentRotation = -1;
 

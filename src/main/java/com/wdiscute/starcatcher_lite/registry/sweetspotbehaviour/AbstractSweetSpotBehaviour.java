@@ -3,7 +3,7 @@ package com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.wdiscute.starcatcher_lite.minigame.ActiveSweetSpot;
 import com.wdiscute.starcatcher_lite.minigame.FishingMinigameScreen;
-import com.wdiscute.utils.ScreenUtils;
+import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
 import net.minecraft.client.gui.GuiGraphics;
 
 public abstract class AbstractSweetSpotBehaviour
@@ -49,5 +49,6 @@ public abstract class AbstractSweetSpotBehaviour
 
         ScreenUtils.setAlphaF(ass.alpha);
         ass.texture.render(guiGraphics, -48, -48);
+        ScreenUtils.setAlphaF(1);
     }
 }

@@ -1,7 +1,7 @@
 package com.wdiscute.starcatcher_lite.minigame;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.wdiscute.utils.ScreenUtils;
+import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
 import net.minecraft.client.gui.GuiGraphics;
 import org.joml.Vector2d;
 

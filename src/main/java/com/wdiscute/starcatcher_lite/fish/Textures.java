@@ -3,7 +3,7 @@ package com.wdiscute.starcatcher_lite.fish;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
-import com.wdiscute.utils.ScreenUtils;
+import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 

@@ -1,59 +1,48 @@
 package com.wdiscute.starcatcher_lite;
 
-import com.wdiscute.starcatcher_lite.registry.SCLSweetSpotsBehaviour;
-import com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour.AbstractSweetSpotBehaviour;
+import com.wdiscute.starcatcher_lite.data.network.SCLCBFishingStartedPayload;
+import com.wdiscute.starcatcher_lite.data.network.SCLSBFishingCompletedPayload;
+import com.wdiscute.starcatcher_lite.fish.FishApi;
 import com.wdiscute.starcatcher_lite.registry.*;
-import com.wdiscute.utils.Utils;
+import com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour.AbstractSweetSpotBehaviour;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.registries.RegistryBuilder;
+import net.minecraft.server.packs.PackType;
 
 import java.util.function.Supplier;
 
-@Mod(StarcatcherLite.MOD_ID)
-public class StarcatcherLite
+public class StarcatcherLite implements ModInitializer
 {
     public static final String MOD_ID = "starcatcher_lite";
 
-    //resource keys
-    public static final ResourceKey<Registry<Supplier<? extends AbstractSweetSpotBehaviour>>> SWEETSPOT_BEHAVIOUR =
-            ResourceKey.createRegistryKey(StarcatcherLite.rl("sweetspot_behaviour"));
-
-    //registry
-    public static final Registry<Supplier<? extends AbstractSweetSpotBehaviour>> SWEETSPOT_BEHAVIOUR_REGISTRY = new RegistryBuilder<>(SWEETSPOT_BEHAVIOUR)
-            .sync(true)
-            .defaultKey(StarcatcherLite.rl("normal"))
-            .create();
+    public static final Registry<Supplier<? extends AbstractSweetSpotBehaviour>> SWEETSPOT_BEHAVIOUR_REGISTRY =
+            FabricRegistryBuilder.<Supplier<? extends AbstractSweetSpotBehaviour>>createDefaulted(
+                    ResourceKey.createRegistryKey(rl("sweetspot_behaviour")), rl("normal")).buildAndRegister();
 
     public static ResourceLocation rl(String s)
     {
-        return Utils.rl(StarcatcherLite.MOD_ID, s);
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, s);
     }
 
-    public StarcatcherLite(IEventBus modEventBus, ModContainer modContainer)
+    @Override
+    public void onInitialize()
     {
-        SCLDataAttachments.register(modEventBus);
-        SCLSweetSpotsBehaviour.register(modEventBus);
-        SCLAttributes.register(modEventBus);
+        SCLConfig.loadServer();
+        SCLAttributes.register();
+        SCLSweetSpotsBehaviour.register();
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SCLDataMaps());
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> SCLCommands.register(dispatcher, context));
 
-        modContainer.registerConfig(ModConfig.Type.CLIENT, SCLConfig.SPEC);
-        modContainer.registerConfig(ModConfig.Type.SERVER, SCLConfig.SPEC_SERVER);
-    }
-
-    @Mod(value = StarcatcherLite.MOD_ID, dist = Dist.CLIENT)
-    public static class Client
-    {
-        public Client(ModContainer modContainer)
-        {
-            modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        }
+        PayloadTypeRegistry.playS2C().register(SCLCBFishingStartedPayload.TYPE, SCLCBFishingStartedPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(SCLSBFishingCompletedPayload.TYPE, SCLSBFishingCompletedPayload.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SCLSBFishingCompletedPayload.TYPE,
+                (payload, context) -> FishApi.playerCompletedMinigame(context.player(), payload.completed()));
     }
 }

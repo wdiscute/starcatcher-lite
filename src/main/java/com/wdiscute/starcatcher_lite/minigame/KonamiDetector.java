@@ -30,9 +30,9 @@ public class KonamiDetector
 
             if (progress == CODE.length)
             {
-                SCLConfig.DEBUG_MINIGAME.set(!SCLConfig.DEBUG_MINIGAME.get());
-                SCLConfig.DEBUG_MINIGAME.save();
-                if (SCLConfig.DEBUG_MINIGAME.get())
+                SCLConfig.client.debug = !SCLConfig.client.debug;
+                SCLConfig.saveClient();
+                if (SCLConfig.client.debug)
                     Minecraft.getInstance().player.displayClientMessage(Component.literal("hackermans mode activated"), true);
                 else
                     Minecraft.getInstance().player.displayClientMessage(Component.literal("hackermans mode deactivated"), true);
