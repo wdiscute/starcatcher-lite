@@ -38,7 +38,7 @@ public class StarcatcherLite implements ModInitializer
         SCLAttributes.register();
         SCLSweetSpotsBehaviour.register();
         ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(rl("data_maps"), new SCLDataMaps());
-        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> SCLCommands.register(dispatcher, context));
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> SCLCommands.register(dispatcher));
 
         PayloadTypeRegistry.clientboundPlay().register(SCLCBFishingStartedPayload.TYPE, SCLCBFishingStartedPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SCLSBFishingCompletedPayload.TYPE, SCLSBFishingCompletedPayload.STREAM_CODEC);

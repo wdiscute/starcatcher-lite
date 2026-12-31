@@ -16,7 +16,7 @@ public record SCLCBFishingStartedPayload(ItemStack fish, Difficulty dif, Texture
 
     public static final StreamCodec<RegistryFriendlyByteBuf, SCLCBFishingStartedPayload> STREAM_CODEC = StreamCodec.composite(
             ItemStack.STREAM_CODEC, SCLCBFishingStartedPayload::fish,
-            ByteBufCodecs.fromCodec(Difficulty.CODEC), SCLCBFishingStartedPayload::dif,
+            ByteBufCodecs.fromCodecWithRegistries(Difficulty.CODEC), SCLCBFishingStartedPayload::dif,
             Textures.STREAM_CODEC, SCLCBFishingStartedPayload::textures,
             StreamCodec.composite(
                     ByteBufCodecs.DOUBLE, SCLConfig.Server::vanishing_rate_multiplier,

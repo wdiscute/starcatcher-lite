@@ -4,7 +4,7 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -32,12 +32,12 @@ public class ScreenUtils
 
         public void render(GuiGraphicsExtractor g, int x, int y, float u, float v, int width, int height)
         {
-            g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, width, height, textureWidth, textureHeight);
+            g.blit(GuiPipeline.TEXTURED, id, x, y, u, v, width, height, textureWidth, textureHeight);
         }
 
         public void render(GuiGraphicsExtractor g, int x, int y, float alpha)
         {
-            g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight,
+            g.blit(GuiPipeline.TEXTURED, id, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight,
                     ARGB.white(Math.clamp(alpha, 0, 1)));
         }
     }

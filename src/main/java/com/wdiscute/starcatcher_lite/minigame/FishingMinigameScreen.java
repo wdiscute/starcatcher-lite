@@ -167,12 +167,12 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta)
+    public void extractBackground(GuiGraphicsExtractor g)
     {
         if (renderBlur)
-            super.extractBackground(g, mouseX, mouseY, delta);
+            super.extractBackground(g);
 
-        final float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        final float partialTick = g.deltaTracker().getGameTimeDeltaPartialTick(true);
 
         Matrix3x2fStack poseStack = g.pose();
         partial = partialTick;
@@ -227,7 +227,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         rod.render(g, centerX - 118, centerY - 116,
                 16, 0, 96, 112);
 
-        progressSmooth += ((progress - progressSmooth) / 6) * delta;
+        progressSmooth += ((progress - progressSmooth) / 6) * g.partialTicks();
 
         float yoffset = progressSmooth == 0 ? 0 : (progressSmooth / (float) hp * 77);
 
