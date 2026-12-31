@@ -7,7 +7,7 @@ import com.wdiscute.starcatcher_lite.fish.FishApi;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.ItemStack;
@@ -73,12 +73,12 @@ public abstract class FishingHookMixin implements FishApi.PendingCatch
     {
         if (starcatcherLite$completed) return false;
         if (drops.isEmpty()) return false;
-        if (drops.getFirst().isEmpty()) return false;
+        if (drops.get(0).isEmpty()) return false;
         FishingHook hook = (FishingHook) (Object) this;
         if (!(hook.getPlayerOwner() instanceof ServerPlayer sp)) return false;
 
         starcatcherLite$drops = new ObjectArrayList<>(drops);
-        FishApi.startMinigame(sp, drops.getFirst());
+        FishApi.startMinigame(sp, drops.get(0));
         return true;
     }
 
@@ -103,11 +103,9 @@ public abstract class FishingHookMixin implements FishApi.PendingCatch
         }
 
         starcatcherLite$completed = true;
-        EquipmentSlot slot = EquipmentSlot.MAINHAND;
-        if (!(sp.getMainHandItem().getItem() instanceof FishingRodItem))
-            slot = EquipmentSlot.OFFHAND;
-        ItemStack rod = sp.getItemBySlot(slot);
+        InteractionHand hand = sp.getMainHandItem().getItem() instanceof FishingRodItem ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        ItemStack rod = sp.getItemInHand(hand);
         int damage = hook.retrieve(rod);
-        rod.hurtAndBreak(damage, sp, slot);
+        rod.hurtAndBreak(damage, sp, o -> o.broadcastBreakEvent(hand));
     }
 }

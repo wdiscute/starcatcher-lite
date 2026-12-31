@@ -52,12 +52,12 @@ public class SCLDataMaps implements SimpleSynchronousResourceReloadListener
                 {
                     for (var entry : json.getAsJsonObject("values").entrySet())
                     {
-                        ResourceLocation id = ResourceLocation.parse(entry.getKey());
+                        ResourceLocation id = new ResourceLocation(entry.getKey());
                         if (!BuiltInRegistries.ITEM.containsKey(id)) continue;
                         var value = entry.getValue().getAsJsonObject();
                         var data = codec.parse(JsonOps.INSTANCE, value.has("value") ? value.get("value") : value);
-                        if (data.isSuccess())
-                            map.put(BuiltInRegistries.ITEM.get(id), data.getOrThrow());
+                        if (data.result().isPresent())
+                            map.put(BuiltInRegistries.ITEM.get(id), data.result().get());
                         else
                             LogUtils.getLogger().error("Invalid {} for {} in {}: {}", name, id, resource.sourcePackId(), data.error());
                     }
@@ -66,7 +66,7 @@ public class SCLDataMaps implements SimpleSynchronousResourceReloadListener
                 if (json.has("remove"))
                 {
                     for (var id : json.getAsJsonArray("remove"))
-                        BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id.getAsString())).ifPresent(map::remove);
+                        BuiltInRegistries.ITEM.getOptional(new ResourceLocation(id.getAsString())).ifPresent(map::remove);
                 }
             }
             catch (IOException | RuntimeException e)

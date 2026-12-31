@@ -16,6 +16,6 @@ public class SCLClientEvents implements ClientModInitializer
         SCLConfig.loadClient();
         KeyBindingHelper.registerKeyBinding(SCLKeymappings.MINIGAME_HIT);
         ClientPlayNetworking.registerGlobalReceiver(SCLCBFishingStartedPayload.TYPE,
-                (payload, context) -> FishingMinigameScreen.start(payload.fish(), payload.dif(), payload.textures(), payload.settings()));
+                (payload, player, sender) -> FishingMinigameScreen.start(payload.fish(), payload.dif(), payload.textures(), payload.settings()));
     }
 }

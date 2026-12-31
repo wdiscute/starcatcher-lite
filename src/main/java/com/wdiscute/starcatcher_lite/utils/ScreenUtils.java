@@ -2,12 +2,11 @@ package com.wdiscute.starcatcher_lite.utils;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public class ScreenUtils
@@ -17,11 +16,6 @@ public class ScreenUtils
         public static Codec<Image> codecFixedSize(int width, int height)
         {
             return ResourceLocation.CODEC.xmap(o -> new Image(o, width, height), Image::id);
-        }
-
-        public static StreamCodec<ByteBuf, Image> streamCodecFixedSize(int width, int height)
-        {
-            return ResourceLocation.STREAM_CODEC.map(o -> new Image(o, width, height), Image::id);
         }
 
         public void render(GuiGraphics g, int x, int y)
@@ -39,7 +33,7 @@ public class ScreenUtils
     {
         if (alpha < 1)
             RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, Math.clamp(alpha, 0, 1));
+        RenderSystem.setShaderColor(1, 1, 1, Mth.clamp(alpha, 0, 1));
     }
 
     public static void item(GuiGraphics g, ItemStack stack, int x, int y)

@@ -1,23 +1,27 @@
 package com.wdiscute.starcatcher_lite.data.network;
 
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
+import net.minecraft.network.FriendlyByteBuf;
 
-public record SCLSBFishingCompletedPayload(boolean completed) implements CustomPacketPayload
+public record SCLSBFishingCompletedPayload(boolean completed) implements FabricPacket
 {
-    public static final Type<SCLSBFishingCompletedPayload> TYPE = new Type<>(StarcatcherLite.rl("fishing_completed"));
+    public static final PacketType<SCLSBFishingCompletedPayload> TYPE = PacketType.create(StarcatcherLite.rl("fishing_completed"), SCLSBFishingCompletedPayload::new);
 
-    public static final StreamCodec<ByteBuf, SCLSBFishingCompletedPayload> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL,
-            SCLSBFishingCompletedPayload::completed,
-            SCLSBFishingCompletedPayload::new
-    );
+    public SCLSBFishingCompletedPayload(FriendlyByteBuf buf)
+    {
+        this(buf.readBoolean());
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type()
+    public void write(FriendlyByteBuf buf)
+    {
+        buf.writeBoolean(completed);
+    }
+
+    @Override
+    public PacketType<?> getType()
     {
         return TYPE;
     }

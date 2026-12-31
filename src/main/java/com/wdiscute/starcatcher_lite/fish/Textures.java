@@ -4,8 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 
 public record Textures(
         ScreenUtils.Image tank,
@@ -48,14 +46,4 @@ public record Textures(
                     ScreenUtils.Image.codecFixedSize(96, 96).fieldOf("treasure").forGetter(Textures::treasure),
                     ScreenUtils.Image.codecFixedSize(160, 64).fieldOf("wheels").forGetter(Textures::wheels)
             ).apply(instance, Textures::new));
-
-    public static final StreamCodec<ByteBuf, Textures> STREAM_CODEC = StreamCodec.composite(
-            ScreenUtils.Image.streamCodecFixedSize(96, 112), Textures::tank,
-            ScreenUtils.Image.streamCodecFixedSize(112, 112), Textures::rod,
-            ScreenUtils.Image.streamCodecFixedSize(32, 64), Textures::handle,
-            ScreenUtils.Image.streamCodecFixedSize(112, 64), Textures::buttons,
-            ScreenUtils.Image.streamCodecFixedSize(96, 96), Textures::treasure,
-            ScreenUtils.Image.streamCodecFixedSize(160, 64), Textures::wheels,
-            Textures::new
-    );
 }

@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.Mth;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -36,10 +37,10 @@ public class SCLConfig
     public static void loadClient()
     {
         client = load("client", client, Client.class);
-        client.minigame_x_offset = Math.clamp(client.minigame_x_offset, -10000, 10000);
-        client.minigame_y_offset = Math.clamp(client.minigame_y_offset, -10000, 10000);
-        client.minigame_scale = Math.clamp(client.minigame_scale, 0.1, 6);
-        client.hit_delay = Math.clamp(client.hit_delay, -20, 20);
+        client.minigame_x_offset = Mth.clamp(client.minigame_x_offset, -10000, 10000);
+        client.minigame_y_offset = Mth.clamp(client.minigame_y_offset, -10000, 10000);
+        client.minigame_scale = Mth.clamp(client.minigame_scale, 0.1, 6);
+        client.hit_delay = Mth.clamp(client.hit_delay, -20, 20);
     }
 
     public static void loadServer()
@@ -64,7 +65,7 @@ public class SCLConfig
             {
                 if (!file.has(key)) continue;
                 if (type == Server.class)
-                    values.addProperty(key, Math.clamp(file.get(key).getAsDouble(), 0, 100));
+                    values.addProperty(key, Mth.clamp(file.get(key).getAsDouble(), 0, 100));
                 else
                     values.add(key, file.get(key));
             }

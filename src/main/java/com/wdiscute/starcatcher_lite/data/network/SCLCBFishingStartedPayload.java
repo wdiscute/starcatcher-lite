@@ -4,34 +4,41 @@ import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.fish.Difficulty;
 import com.wdiscute.starcatcher_lite.SCLConfig;
 import com.wdiscute.starcatcher_lite.fish.Textures;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.fabricmc.fabric.api.networking.v1.FabricPacket;
+import net.fabricmc.fabric.api.networking.v1.PacketType;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.item.ItemStack;
 
-public record SCLCBFishingStartedPayload(ItemStack fish, Difficulty dif, Textures textures, SCLConfig.Server settings) implements CustomPacketPayload
+public record SCLCBFishingStartedPayload(ItemStack fish, Difficulty dif, Textures textures, SCLConfig.Server settings) implements FabricPacket
 {
-    public static final Type<SCLCBFishingStartedPayload> TYPE = new Type<>(StarcatcherLite.rl("fishing_started"));
+    public static final PacketType<SCLCBFishingStartedPayload> TYPE = PacketType.create(StarcatcherLite.rl("fishing_started"), SCLCBFishingStartedPayload::new);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, SCLCBFishingStartedPayload> STREAM_CODEC = StreamCodec.composite(
-            ItemStack.STREAM_CODEC, SCLCBFishingStartedPayload::fish,
-            ByteBufCodecs.fromCodec(Difficulty.CODEC), SCLCBFishingStartedPayload::dif,
-            Textures.STREAM_CODEC, SCLCBFishingStartedPayload::textures,
-            StreamCodec.composite(
-                    ByteBufCodecs.DOUBLE, SCLConfig.Server::vanishing_rate_multiplier,
-                    ByteBufCodecs.DOUBLE, SCLConfig.Server::moving_speed_multiplier,
-                    ByteBufCodecs.DOUBLE, SCLConfig.Server::penalty_multiplier,
-                    ByteBufCodecs.DOUBLE, SCLConfig.Server::decay_multiplier,
-                    ByteBufCodecs.DOUBLE, SCLConfig.Server::hp_multiplier,
-                    ByteBufCodecs.DOUBLE, SCLConfig.Server::handle_speed_multiplier,
-                    SCLConfig.Server::new
-            ), SCLCBFishingStartedPayload::settings,
-            SCLCBFishingStartedPayload::new
-    );
+    public SCLCBFishingStartedPayload(FriendlyByteBuf buf)
+    {
+        this(
+                buf.readItem(),
+                buf.readJsonWithCodec(Difficulty.CODEC),
+                buf.readJsonWithCodec(Textures.CODEC),
+                new SCLConfig.Server(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble())
+        );
+    }
 
     @Override
-    public Type<? extends CustomPacketPayload> type()
+    public void write(FriendlyByteBuf buf)
+    {
+        buf.writeItem(fish);
+        buf.writeJsonWithCodec(Difficulty.CODEC, dif);
+        buf.writeJsonWithCodec(Textures.CODEC, textures);
+        buf.writeDouble(settings.vanishing_rate_multiplier());
+        buf.writeDouble(settings.moving_speed_multiplier());
+        buf.writeDouble(settings.penalty_multiplier());
+        buf.writeDouble(settings.decay_multiplier());
+        buf.writeDouble(settings.hp_multiplier());
+        buf.writeDouble(settings.handle_speed_multiplier());
+    }
+
+    @Override
+    public PacketType<?> getType()
     {
         return TYPE;
     }

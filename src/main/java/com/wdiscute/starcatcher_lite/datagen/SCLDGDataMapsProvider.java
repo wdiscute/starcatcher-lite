@@ -26,8 +26,8 @@ public class SCLDGDataMapsProvider implements DataProvider
     public CompletableFuture<?> run(CachedOutput output)
     {
         JsonObject difficulty = new JsonObject();
-        difficulty.add("minecraft:cod", Difficulty.CODEC.encodeStart(JsonOps.INSTANCE, Difficulty.EASY).getOrThrow());
-        difficulty.add("minecraft:leather", Difficulty.CODEC.encodeStart(JsonOps.INSTANCE, Difficulty.TRASH).getOrThrow());
+        difficulty.add("minecraft:cod", Difficulty.CODEC.encodeStart(JsonOps.INSTANCE, Difficulty.EASY).result().get());
+        difficulty.add("minecraft:leather", Difficulty.CODEC.encodeStart(JsonOps.INSTANCE, Difficulty.TRASH).result().get());
 
         JsonObject textures = new JsonObject();
         addNether(textures, "minecraft:blaze_powder");
@@ -53,7 +53,7 @@ public class SCLDGDataMapsProvider implements DataProvider
 
     void addNether(JsonObject textures, String id)
     {
-        textures.add(id, Textures.CODEC.encodeStart(JsonOps.INSTANCE, Textures.DEFAULT.withTank(Textures.NETHER)).getOrThrow());
+        textures.add(id, Textures.CODEC.encodeStart(JsonOps.INSTANCE, Textures.DEFAULT.withTank(Textures.NETHER)).result().get());
     }
 
     CompletableFuture<?> save(CachedOutput output, String name, JsonObject values)

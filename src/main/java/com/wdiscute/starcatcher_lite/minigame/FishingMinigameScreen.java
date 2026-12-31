@@ -1,5 +1,6 @@
 package com.wdiscute.starcatcher_lite.minigame;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -167,10 +168,10 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTickNeo)
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTickNeo)
     {
         if (renderBlur)
-            super.renderBackground(g, mouseX, mouseY, partialTickNeo);
+            super.renderBackground(g);
 
         final float partialTick = PartialTickHelper.INSTANCE.getPartialTicks(minecraft.level);
 
@@ -436,7 +437,7 @@ public class FishingMinigameScreen extends Screen implements GuiEventListener
         kimbeMarkerPos = getHandlePosPrecise();
 
 
-        for (ActiveSweetSpot ass : activeSweetSpots.reversed())
+        for (ActiveSweetSpot ass : Lists.reverse(activeSweetSpots))
         {
             //if can hit spot
             if (ass.canHit && doDegreesOverlapWithLeeway(getHandlePosPrecise(), ass.pos, ass.thickness / 2))

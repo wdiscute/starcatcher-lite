@@ -2,6 +2,7 @@ package com.wdiscute.starcatcher_lite;
 
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 
 import java.util.function.DoubleConsumer;
 
@@ -37,10 +39,10 @@ public class SCLModMenu implements ModMenuApi
             int y = height / 2 - 94;
             var client = SCLConfig.client;
             addRenderableWidget(new StringWidget(x, y - 22, 300, 20, title, font));
-            number("minigame_x_offset", x, y, client.minigame_x_offset, o -> client.minigame_x_offset = Math.clamp(o, -10000, 10000));
-            number("minigame_y_offset", x, y + 24, client.minigame_y_offset, o -> client.minigame_y_offset = Math.clamp(o, -10000, 10000));
-            number("minigame_scale", x, y + 48, client.minigame_scale, o -> client.minigame_scale = Math.clamp(o, 0.1, 6));
-            number("hit_delay", x, y + 72, client.hit_delay, o -> client.hit_delay = Math.clamp(o, -20, 20));
+            number("minigame_x_offset", x, y, client.minigame_x_offset, o -> client.minigame_x_offset = Mth.clamp(o, -10000, 10000));
+            number("minigame_y_offset", x, y + 24, client.minigame_y_offset, o -> client.minigame_y_offset = Mth.clamp(o, -10000, 10000));
+            number("minigame_scale", x, y + 48, client.minigame_scale, o -> client.minigame_scale = Mth.clamp(o, 0.1, 6));
+            number("hit_delay", x, y + 72, client.hit_delay, o -> client.hit_delay = Mth.clamp(o, -20, 20));
             addRenderableWidget(CycleButton.onOffBuilder(client.debug)
                     .create(x, y + 96, 300, 20, label("debug"), (button, value) -> client.debug = value));
             addRenderableWidget(CycleButton.onOffBuilder(client.enable_hit_sounds)
@@ -67,6 +69,13 @@ public class SCLModMenu implements ModMenuApi
                     setter.accept(Double.parseDouble(o));
             });
             addRenderableWidget(box);
+        }
+
+        @Override
+        public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick)
+        {
+            renderBackground(g);
+            super.render(g, mouseX, mouseY, partialTick);
         }
 
         @Override
