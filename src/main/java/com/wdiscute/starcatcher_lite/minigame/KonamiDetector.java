@@ -33,9 +33,9 @@ public class KonamiDetector
                 SCLConfig.client.debug = !SCLConfig.client.debug;
                 SCLConfig.saveClient();
                 if (SCLConfig.client.debug)
-                    Minecraft.getInstance().player.displayClientMessage(Component.literal("hackermans mode activated"), true);
+                    Minecraft.getInstance().player.sendOverlayMessage(Component.literal("hackermans mode activated"));
                 else
-                    Minecraft.getInstance().player.displayClientMessage(Component.literal("hackermans mode deactivated"), true);
+                    Minecraft.getInstance().player.sendOverlayMessage(Component.literal("hackermans mode deactivated"));
 
                 progress = 0;
             }

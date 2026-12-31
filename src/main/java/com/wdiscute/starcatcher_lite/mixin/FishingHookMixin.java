@@ -47,7 +47,7 @@ public abstract class FishingHookMixin implements FishApi.PendingCatch
     }
 
     @Inject(method = "retrieve", at = @At(value = "FIELD", ordinal = 1,
-            target = "Lnet/minecraft/advancements/CriteriaTriggers;FISHING_ROD_HOOKED:Lnet/minecraft/advancements/critereon/FishingRodHookedTrigger;"),
+            target = "Lnet/minecraft/advancements/CriteriaTriggers;FISHING_ROD_HOOKED:Lnet/minecraft/advancements/criterion/FishingRodHookedTrigger;"),
             cancellable = true)
     private void starcatcherLite$retrieve(ItemStack stack, CallbackInfoReturnable<Integer> cir, @Local List<ItemStack> drops)
     {

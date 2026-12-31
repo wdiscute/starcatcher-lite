@@ -10,10 +10,10 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.registry.FabricRegistryBuilder;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 
 import java.util.function.Supplier;
@@ -26,9 +26,9 @@ public class StarcatcherLite implements ModInitializer
             FabricRegistryBuilder.<Supplier<? extends AbstractSweetSpotBehaviour>>createDefaulted(
                     ResourceKey.createRegistryKey(rl("sweetspot_behaviour")), rl("normal")).buildAndRegister();
 
-    public static ResourceLocation rl(String s)
+    public static Identifier rl(String s)
     {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, s);
+        return Identifier.fromNamespaceAndPath(MOD_ID, s);
     }
 
     @Override
@@ -37,11 +37,11 @@ public class StarcatcherLite implements ModInitializer
         SCLConfig.loadServer();
         SCLAttributes.register();
         SCLSweetSpotsBehaviour.register();
-        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SCLDataMaps());
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(rl("data_maps"), new SCLDataMaps());
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> SCLCommands.register(dispatcher, context));
 
-        PayloadTypeRegistry.playS2C().register(SCLCBFishingStartedPayload.TYPE, SCLCBFishingStartedPayload.STREAM_CODEC);
-        PayloadTypeRegistry.playC2S().register(SCLSBFishingCompletedPayload.TYPE, SCLSBFishingCompletedPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SCLCBFishingStartedPayload.TYPE, SCLCBFishingStartedPayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SCLSBFishingCompletedPayload.TYPE, SCLSBFishingCompletedPayload.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SCLSBFishingCompletedPayload.TYPE,
                 (payload, context) -> FishApi.playerCompletedMinigame(context.player(), payload.completed()));
     }

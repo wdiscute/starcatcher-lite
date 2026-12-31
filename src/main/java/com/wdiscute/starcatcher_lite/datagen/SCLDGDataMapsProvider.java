@@ -5,7 +5,7 @@ import com.mojang.serialization.JsonOps;
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.fish.Difficulty;
 import com.wdiscute.starcatcher_lite.fish.Textures;
-import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -17,7 +17,7 @@ public class SCLDGDataMapsProvider implements DataProvider
 {
     Path folder;
 
-    public SCLDGDataMapsProvider(FabricDataOutput output)
+    public SCLDGDataMapsProvider(FabricPackOutput output)
     {
         folder = output.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(StarcatcherLite.MOD_ID).resolve("data_maps/item");
     }

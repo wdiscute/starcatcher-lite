@@ -1,68 +1,68 @@
 package com.wdiscute.starcatcher_lite.utils;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.item.ItemStack;
 
 public class ScreenUtils
 {
-    public record Image(ResourceLocation id, int textureWidth, int textureHeight)
+    public record Image(Identifier id, int textureWidth, int textureHeight)
     {
         public static Codec<Image> codecFixedSize(int width, int height)
         {
-            return ResourceLocation.CODEC.xmap(o -> new Image(o, width, height), Image::id);
+            return Identifier.CODEC.xmap(o -> new Image(o, width, height), Image::id);
         }
 
         public static StreamCodec<ByteBuf, Image> streamCodecFixedSize(int width, int height)
         {
-            return ResourceLocation.STREAM_CODEC.map(o -> new Image(o, width, height), Image::id);
+            return Identifier.STREAM_CODEC.map(o -> new Image(o, width, height), Image::id);
         }
 
-        public void render(GuiGraphics g, int x, int y)
+        public void render(GuiGraphicsExtractor g, int x, int y)
         {
             render(g, x, y, 0, 0, textureWidth, textureHeight);
         }
 
-        public void render(GuiGraphics g, int x, int y, float u, float v, int width, int height)
+        public void render(GuiGraphicsExtractor g, int x, int y, float u, float v, int width, int height)
         {
-            g.blit(id, x, y, u, v, width, height, textureWidth, textureHeight);
+            g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, u, v, width, height, textureWidth, textureHeight);
+        }
+
+        public void render(GuiGraphicsExtractor g, int x, int y, float alpha)
+        {
+            g.blit(RenderPipelines.GUI_TEXTURED, id, x, y, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight,
+                    ARGB.white(Math.clamp(alpha, 0, 1)));
         }
     }
 
-    public static void setAlphaF(float alpha)
+    public static void item(GuiGraphicsExtractor g, ItemStack stack, int x, int y)
     {
-        if (alpha < 1)
-            RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, Math.clamp(alpha, 0, 1));
+        g.item(stack, x, y);
     }
 
-    public static void item(GuiGraphics g, ItemStack stack, int x, int y)
+    public static void text(GuiGraphicsExtractor g, Font font, String text, int x, int y, int color)
     {
-        g.renderItem(stack, x, y);
+        g.text(font, text, x, y, color, true);
     }
 
-    public static void text(GuiGraphics g, Font font, String text, int x, int y, int color)
+    public static void centeredText(GuiGraphicsExtractor g, Font font, Component text, int x, int y, int color, boolean shadow)
     {
-        g.drawString(font, text, x, y, color, true);
+        g.text(font, text, x - font.width(text) / 2, y, color, shadow);
     }
 
-    public static void centeredText(GuiGraphics g, Font font, Component text, int x, int y, int color, boolean shadow)
+    public static void outline(GuiGraphicsExtractor g, int x, int y, int width, int height, int color)
     {
-        g.drawString(font, text, x - font.width(text) / 2, y, color, shadow);
+        g.outline(x, y, width, height, color);
     }
 
-    public static void outline(GuiGraphics g, int x, int y, int width, int height, int color)
-    {
-        g.renderOutline(x, y, width, height, color);
-    }
-
-    public static void fill(GuiGraphics g, int x, int y, int width, int height, int color)
+    public static void fill(GuiGraphicsExtractor g, int x, int y, int width, int height, int color)
     {
         g.fill(x, y, x + width, y + height, color);
     }

@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.registry.SCLSweetSpotsBehaviour;
 import com.wdiscute.starcatcher_lite.utils.ScreenUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Arrays;
 import java.util.List;
@@ -52,7 +52,7 @@ public record Difficulty(
             ).apply(instance, Difficulty::new));
 
     public record SweetSpot(
-            ResourceLocation sweetSpotType,
+            Identifier sweetSpotType,
             ScreenUtils.Image texturePath,
             int size,
             int reward,
@@ -62,7 +62,7 @@ public record Difficulty(
             int particleColor
     )
     {
-        public SweetSpot(ResourceLocation sweetSpotType, ScreenUtils.Image texturePath, int size, int reward, int particleColor)
+        public SweetSpot(Identifier sweetSpotType, ScreenUtils.Image texturePath, int size, int reward, int particleColor)
         {
             this(sweetSpotType, texturePath, size, reward, false, 0, 0, particleColor);
         }
@@ -106,7 +106,7 @@ public record Difficulty(
 
         public static final Codec<SweetSpot> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
-                        ResourceLocation.CODEC.fieldOf("sweetspot_type").forGetter(SweetSpot::sweetSpotType),
+                        Identifier.CODEC.fieldOf("sweetspot_type").forGetter(SweetSpot::sweetSpotType),
                         ScreenUtils.Image.codecFixedSize(96, 96).fieldOf("texture_path").forGetter(SweetSpot::texturePath),
                         Codec.INT.fieldOf("hitbox_size_in_pixels").forGetter(SweetSpot::size),
                         Codec.INT.fieldOf("reward").forGetter(SweetSpot::reward),

@@ -4,11 +4,11 @@ import com.wdiscute.starcatcher_lite.StarcatcherLite;
 import com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour.AbstractSweetSpotBehaviour;
 import com.wdiscute.starcatcher_lite.registry.sweetspotbehaviour.NormalSweetSpotBehaviour;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface SCLSweetSpotsBehaviour
 {
-    ResourceLocation NORMAL = StarcatcherLite.rl("normal");
+    Identifier NORMAL = StarcatcherLite.rl("normal");
 
     static void register()
     {

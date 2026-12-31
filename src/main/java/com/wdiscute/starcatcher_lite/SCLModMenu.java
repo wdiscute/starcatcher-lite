@@ -57,13 +57,12 @@ public class SCLModMenu implements ModMenuApi
 
         void number(String key, int x, int y, double value, DoubleConsumer setter)
         {
-            addRenderableWidget(new StringWidget(x, y, 190, 20, label(key), font).alignLeft());
+            addRenderableWidget(new StringWidget(x, y, font.width(label(key)), 20, label(key), font));
             EditBox box = new EditBox(font, x + 200, y, 100, 20, label(key));
             box.setValue(Double.toString(value));
-            box.setFilter(o -> o.matches("-?[0-9]*\\.?[0-9]*"));
             box.setResponder(o ->
             {
-                if (o.matches(".*[0-9].*"))
+                if (o.matches("-?([0-9]+\\.?[0-9]*|\\.[0-9]+)"))
                     setter.accept(Double.parseDouble(o));
             });
             addRenderableWidget(box);

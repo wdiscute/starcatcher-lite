@@ -21,7 +21,7 @@ import java.util.List;
 }, remap = false)
 public abstract class ModdedFishingHookMixin
 {
-    @Inject(method = {"retrieve", "method_6957"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "retrieve", at = @At("HEAD"), cancellable = true, require = 0)
     private void starcatcherLite$waitForCatch(ItemStack rod, CallbackInfoReturnable<Integer> cir)
     {
         if (((FishApi.PendingCatch) this).starcatcherLite$waiting())
@@ -29,7 +29,7 @@ public abstract class ModdedFishingHookMixin
     }
 
     //first loot roll
-    @ModifyVariable(method = {"retrieve", "method_6957"}, at = @At(value = "STORE", ordinal = 0), ordinal = 0, require = 0)
+    @ModifyVariable(method = "retrieve", at = @At(value = "STORE", ordinal = 0), ordinal = 0, require = 0)
     private List<ItemStack> starcatcherLite$moddedDrops(List<ItemStack> drops, @Cancellable CallbackInfoReturnable<Integer> cir)
     {
         FishApi.PendingCatch hook = (FishApi.PendingCatch) this;
@@ -38,7 +38,7 @@ public abstract class ModdedFishingHookMixin
         return hook.starcatcherLite$catchOrDefault(drops);
     }
 
-    @Inject(method = {"catchingFish", "tickFishingLogic", "method_6949"}, at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "catchingFish", at = @At("HEAD"), cancellable = true, require = 0)
     private void starcatcherLite$freezeModdedBite(BlockPos pos, CallbackInfo ci)
     {
         if (((FishApi.PendingCatch) this).starcatcherLite$waiting())
